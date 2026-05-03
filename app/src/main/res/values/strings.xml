@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">FinApp</string>
+  <string name="load_error_title">Could not load FinApp</string>
+  <string name="load_error_message">Check your connection and try again.</string>
+  <string name="retry">Retry</string>
+</resources>
+
