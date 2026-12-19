@@ -1,43 +1,60 @@
-name: Build iOS Simulator App
+name: Build CashVoya for iPhone
 
 on:
   push:
-    branches: [main]
+    branches: [main, codex/cashvoya-iphone]
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
-    name: Build iOS simulator app
     runs-on: macos-15
-
+    timeout-minutes: 20
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Show Xcode version
-        run: xcodebuild -version
-
-      - name: Build simulator app
+      - uses: actions/checkout@v4
+      - name: Check dashboard calculations and search
         run: |
-          xcodebuild \
-            -project ios/FinAppMobile.xcodeproj \
-            -scheme FinAppMobile \
-            -configuration Debug \
-            -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO \
-            clean build
+          xcodebuild -version
+          plutil -lint ios/FinAppMobile/Info.plist
+          swiftc ios/FinAppMobile/Finance.swift ios/Tests/main.swift -o "$RUNNER_TEMP/checks"
+          "$RUNNER_TEMP/checks"
 
-      - name: Package simulator app
+      - name: Compile and package simulator app
         run: |
-          APP_PATH=$(find ~/Library/Developer/Xcode/DerivedData -path '*/Build/Products/Debug-iphonesimulator/FinAppMobile.app' -type d | head -n 1)
-          test -n "$APP_PATH"
-          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" FinAppMobile-simulator.zip
+          xcodebuild -quiet -project ios/FinAppMobile.xcodeproj -scheme FinAppMobile \
+            -derivedDataPath build -configuration Debug -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build
+          APP=build/Build/Products/Debug-iphonesimulator/FinAppMobile.app
+          test -f "$APP/Sample.json"
+          ditto -c -k --sequesterRsrc --keepParent "$APP" CashVoya-simulator.zip
 
-      - name: Upload simulator app artifact
-        uses: actions/upload-artifact@v4
+      - name: Compile unsigned iPhone release
+        run: |
+          xcodebuild -quiet -project ios/FinAppMobile.xcodeproj -scheme FinAppMobile \
+            -derivedDataPath build -configuration Release -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO build
+          ditto -c -k --sequesterRsrc --keepParent build/Build/Products/Release-iphoneos/FinAppMobile.app CashVoya-unsigned-iphone.zip
+
+      - uses: actions/upload-artifact@v4
         with:
-          name: FinAppMobile-ios-simulator-app
-          path: FinAppMobile-simulator.zip
+          name: CashVoya-iOS
+          path: CashVoya-*.zip
           if-no-files-found: error
+
+      - name: Launch on an iPhone simulator
+        run: |
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for r,devices in json.load(sys.stdin)["devices"].items() if "iOS" in r for d in devices if d["name"].startswith("iPhone")))')
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl install "$DEVICE" build/Build/Products/Debug-iphonesimulator/FinAppMobile.app
+          xcrun simctl launch "$DEVICE" com.finapp.mobile
+          sleep 5
+          xcrun simctl spawn "$DEVICE" launchctl list | grep com.finapp.mobile
+          xcrun simctl io "$DEVICE" screenshot CashVoya.png
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CashVoya-preview
+          path: CashVoya.png

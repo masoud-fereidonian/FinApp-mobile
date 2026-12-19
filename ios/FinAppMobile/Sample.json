@@ -1,0 +1,124 @@
+{
+  "user": {
+    "displayName": "Alex • Demo"
+  },
+  "period": {
+    "currency": "USD"
+  },
+  "accounts": [
+    {
+      "name": "Everyday checking",
+      "id": "a0",
+      "type": "checking",
+      "balance": {
+        "amountMinor": 432015,
+        "currency": "USD"
+      },
+      "isArchived": false
+    },
+    {
+      "name": "Rainy day savings",
+      "id": "a1",
+      "type": "savings",
+      "balance": {
+        "amountMinor": 970000,
+        "currency": "USD"
+      },
+      "isArchived": false
+    },
+    {
+      "name": "Rewards card",
+      "id": "a2",
+      "type": "credit",
+      "balance": {
+        "amountMinor": -52847,
+        "currency": "USD"
+      },
+      "isArchived": false
+    }
+  ],
+  "categories": [
+    {
+      "id": "c0",
+      "name": "Groceries"
+    },
+    {
+      "id": "c1",
+      "name": "Paycheck"
+    },
+    {
+      "id": "c2",
+      "name": "Dining"
+    },
+    {
+      "id": "c3",
+      "name": "Transport"
+    },
+    {
+      "id": "c4",
+      "name": "Entertainment"
+    }
+  ],
+  "transactions": [
+    {
+      "id": "t0",
+      "accountId": "a2",
+      "categoryId": "c0",
+      "payee": "Market Square",
+      "amount": {
+        "amountMinor": -8267,
+        "currency": "USD"
+      },
+      "postedAt": "2026-06-18",
+      "status": "reviewed"
+    },
+    {
+      "id": "t1",
+      "accountId": "a0",
+      "categoryId": "c1",
+      "payee": "Payroll",
+      "amount": {
+        "amountMinor": 245000,
+        "currency": "USD"
+      },
+      "postedAt": "2026-06-17",
+      "status": "reviewed"
+    },
+    {
+      "id": "t2",
+      "accountId": "a2",
+      "categoryId": "c2",
+      "payee": "Bluebird Café",
+      "amount": {
+        "amountMinor": -1850,
+        "currency": "USD"
+      },
+      "postedAt": "2026-06-16",
+      "status": "reviewed"
+    },
+    {
+      "id": "t3",
+      "accountId": "a0",
+      "categoryId": "c3",
+      "payee": "City Transit",
+      "amount": {
+        "amountMinor": -600,
+        "currency": "USD"
+      },
+      "postedAt": "2026-06-15",
+      "status": "reviewed"
+    },
+    {
+      "id": "t4",
+      "accountId": "a2",
+      "categoryId": "c4",
+      "payee": "Movie Club",
+      "amount": {
+        "amountMinor": -1299,
+        "currency": "USD"
+      },
+      "postedAt": "2026-06-14",
+      "status": "reviewed"
+    }
+  ]
+}
