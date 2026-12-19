@@ -39,7 +39,7 @@ xcodebuild -quiet -project ios/FinAppMobile.xcodeproj -scheme FinAppMobile \
 app="$archive/Products/Applications/FinAppMobile.app"
 test -s "$app/Assets.car"
 test -s "$app/Sample.json"
-xcrun lipo -verify_arch arm64 "$app/FinAppMobile"
+xcrun lipo "$app/FinAppMobile" -verify_arch arm64
 plist="$app/Info.plist"
 [[ $(plutil -extract CFBundleIdentifier raw "$plist") == "$bundle" ]]
 [[ $(plutil -extract CFBundleVersion raw "$plist") == "$build_number" ]]
