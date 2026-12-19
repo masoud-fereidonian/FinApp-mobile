@@ -2,12 +2,7 @@
 
 Mobile clients for FinApp.
 
-The first baselines are native mobile shells around the deployed FinApp web app:
-
-- App URL: `https://d34q2dpa1c89sh.cloudfront.net`
-- Auth: existing AWS Cognito login flow
-- API/data: existing FinApp API Gateway, Lambda, and Aurora PostgreSQL backend
-- Banking: existing Plaid flow through the FinApp backend
+Android uses a WebView. CashVoya for iPhone uses SwiftUI and the existing production Cognito and CashVoya API endpoints.
 
 ## Android APK
 
@@ -33,25 +28,19 @@ The APK will be created at:
 app/build/outputs/apk/debug/app-debug.apk
 ```
 
-## iPhone App
+## CashVoya for iPhone
 
-The `ios/` folder contains a SwiftUI `WKWebView` app target for FinApp. The GitHub Actions workflow builds an unsigned iOS Simulator app on every push to `main`.
+Open `ios/FinAppMobile.xcodeproj` in Xcode on macOS. Select the FinAppMobile scheme and an iPhone running iOS 16 or newer. For a physical phone, select your team under Signing & Capabilities and use an available bundle ID. The project retains the original `com.finapp.mobile` identifier. Enable Developer Mode on your phone if prompted and run the app.
 
-1. Open the repository in GitHub.
-2. Go to **Actions**.
-3. Open the latest **Build iOS Simulator App** run.
-4. Download the `FinAppMobile-ios-simulator-app` artifact.
+Choose **Explore with sample data** to try the dashboard offline. This mode reads only the bundled example and disables bank sync. For real accounts, sign in with your CashVoya email and password. The app keeps the ID token in memory and asks you to sign in again after expiration or a cold launch. Returning from the background requires device authentication or a fresh sign-in.
 
-Real iPhone installation requires Apple code signing. To produce a device-installable IPA or TestFlight build, configure an Apple Developer Team ID, signing certificate, provisioning profile, and bundle identifier for `com.finapp.mobile`.
+- Overview shows active balances in the dashboard currency. The eye button toggles amount visibility.
+- Activity searches payees, categories, account names and notes. Tap a purchase for details.
+- Accounts shows each account's activity. Pull to reload saved data, or use Sync bank transactions for linked accounts.
+- Profile supports locking and signing out. Registration, password resets, linking a bank and editing data use the website in a separate browser session.
 
-## Local Xcode
+### Build verification
 
-Open `ios/FinAppMobile.xcodeproj` in Xcode on macOS, select the `FinAppMobile` scheme, then run it on an iPhone simulator.
+The iOS workflow runs Swift model checks, builds a simulator app and an unsigned device release, and launches the app in an iPhone simulator. It uses no production credentials. The CashVoya-iOS artifact contains both ZIPs. The unsigned device build requires signing before installation. For TestFlight, use a registered app identifier and a distribution team, archive in Xcode and upload through App Store Connect.
 
-## Next Native Milestones
-
-- Replace WebView shell with native dashboard screens.
-- Add native Cognito auth session handling.
-- Add native Plaid Link Android and iOS SDKs.
-- Add biometric unlock.
-- Add push notifications for sync/review reminders.
+Before distributing, verify sign-in and sign-out, refresh, device lock, transaction details and bank sync on a signed test device. Confirm amounts against the same account on the website. Keep banking credentials out of tests, screenshots and source control.
