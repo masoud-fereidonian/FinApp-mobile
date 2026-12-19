@@ -3,6 +3,7 @@ name: Build CashVoya for iPhone
 on:
   push:
     branches: [main, codex/cashvoya-iphone]
+    paths-ignore: ['ios/app-store.sh', 'ios/RELEASE.md', '.github/workflows/app-store.yml', '.github/workflows/ios-simulator-build.yml']
   pull_request:
   workflow_dispatch:
 

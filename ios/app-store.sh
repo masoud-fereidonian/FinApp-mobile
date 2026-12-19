@@ -15,7 +15,7 @@ echo "iPhoneOS SDK $sdk"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 archive="$work/CashVoya.xcarchive"
-build_number=${GITHUB_RUN_ID:-1}
+build_number="${GITHUB_RUN_NUMBER:-1}.${GITHUB_RUN_ATTEMPT:-1}.0"
 bundle=com.finapp.mobile
 signing=(CODE_SIGNING_ALLOWED=NO)
 if [[ "$mode" == upload ]]; then
